@@ -1,0 +1,26 @@
+{
+  "name": "ai-editor",
+  "version": "1.0.0",
+  "description": "Talking-head shorts and reels editing studio",
+  "main": "index.js",
+  "scripts": {
+    "start": "node studio/server.mjs",
+    "studio": "node studio/server.mjs",
+    "remotion:studio": "remotion studio",
+    "remotion:render": "remotion render",
+    "hyperframes:preview": "hyperframes preview",
+    "hyperframes:render": "hyperframes render"
+  },
+  "keywords": [
+    "remotion",
+    "hyperframes",
+    "video-editor"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@remotion/cli": "4.0.546",
+    "hyperframes": "0.9.86",
+    "remotion": "4.0.546"
+  }
+}

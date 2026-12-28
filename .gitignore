@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Media & render outputs / caches
+raw/
+done/
+work/
+references/
+public/*.mp4
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.webm
+*.wav
+*.mp3
+*.m4a
+*.aac
+
+# Downloaded binaries & local secrets/OAuth tokens
+studio/bin/
+studio/data/
+client_secret*.json
+.env
+.env.*
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db

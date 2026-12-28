@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kitchen AI Studio — Shorts &amp; Long Video Generator</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>Kitchen AI Studio</span>
+    </div>
+    <div class="header-actions">
+      <span id="healthFfmpeg" class="pill">FFmpeg: ...</span>
+      <span id="healthYtdlp" class="pill">yt-dlp: ...</span>
+      <span id="ytStatusPill" class="pill warn">YouTube: Not Connected</span>
+      <button id="btnOpenYtModal">Connect YouTube</button>
+      <button id="btnOpenSettings">Settings (Gemini AI)</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- STEP 1: SOURCE FOOTAGE / YOUTUBE IMPORT -->
+    <section class="card">
+      <h2><span class="step-badge">01</span> Add Raw Footage or YouTube Link</h2>
+      <div class="grid-3">
+        <!-- Existing Workspace Project -->
+        <div class="clip-card">
+          <label for="projectSelect">Use Existing Raw Project</label>
+          <select id="projectSelect"></select>
+          <div class="row mt-2">
+            <button id="btnLoadProject" class="btn-primary">Analyze Selected Project</button>
+            <button id="btnRefreshProjects">Refresh</button>
+          </div>
+          <p id="selectedFilesHint" class="muted mt-1"></p>
+        </div>
+
+        <!-- Drag & Drop Raw Upload -->
+        <div class="clip-card">
+          <label for="uploadProjectName">Upload New Raw Clips</label>
+          <input id="uploadProjectName" type="text" placeholder="Project name (e.g. Paneer-Tikka)">
+          <div id="dropzone" class="dropzone mt-1">
+            <p><strong>Drag &amp; drop videos here</strong></p>
+            <p class="muted mt-1">Supports multi-GB 4K MP4/MOV clips</p>
+            <input id="fileInput" type="file" accept="video/*,audio/*" multiple hidden>
+            <button id="btnBrowseFiles" class="mt-1">Choose Files</button>
+          </div>
+          <div id="uploadProgressBox" class="mt-1" style="display:none;">
+            <div class="progress-wrap"><div id="uploadProgressBar" class="progress-bar"></div></div>
+            <p id="uploadStatusText" class="muted mt-1"></p>
+          </div>
+        </div>
+
+        <!-- Import from YouTube URL or Channel -->
+        <div class="clip-card">
+          <label for="ytImportUrl">Import from YouTube Video URL</label>
+          <input id="ytImportUrl" type="url" placeholder="https://www.youtube.com/watch?v=...">
+          <input id="ytImportProject" class="mt-1" type="text" placeholder="Save into project folder (e.g. YT-Recipe)">
+          <div class="row mt-2">
+            <button id="btnImportYt" class="btn-primary">Download via yt-dlp</button>
+            <button id="btnBrowseMyYt" disabled>My Channel Videos</button>
+          </div>
+          <div id="ytChannelVideos" class="mt-2" style="display:none; max-height:220px; overflow-y:auto;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- JOB STATUS BANNER -->
+    <section id="jobBanner" class="card" style="display:none;">
+      <h2 id="jobTitle">Working...</h2>
+      <div class="progress-wrap"><div id="jobProgressBar" class="progress-bar"></div></div>
+      <p id="jobMessage" class="muted mt-1"></p>
+    </section>
+
+    <!-- STEP 2: SCENE SEQUENCE & EDIT OPTIONS -->
+    <section id="editorSection" class="card" style="display:none;">
+      <h2><span class="step-badge">02</span> Scene Sequence &amp; Edit Configuration</h2>
+      <div id="clipsContainer" class="grid-2"></div>
+
+      <div class="grid-2 mt-2">
+        <div class="clip-card">
+          <label>Hero Title (Hook Banner &amp; Thumbnail)</label>
+          <input id="planDishTitle" type="text">
+          <label class="mt-1">Hook Subtitle</label>
+          <input id="planHookSub" type="text">
+          <label class="mt-1">Climax End Card Title</label>
+          <input id="planCtaTitle" type="text">
+          <label class="mt-1">Climax Subtitle</label>
+          <input id="planCtaSub" type="text">
+        </div>
+
+        <div class="clip-card">
+          <label>Outputs to Generate</label>
+          <div class="checks mt-1">
+            <label><input type="checkbox" class="varChk" value="long" checked> Long Recipe Video</label>
+            <label><input type="checkbox" class="varChk" value="short_12s" checked> 12s Montage Short</label>
+            <label><input type="checkbox" class="varChk" value="short_26s" checked> 26s Step-by-Step Short</label>
+          </div>
+
+          <label class="mt-2">Dynamic Effects</label>
+          <div class="checks mt-1">
+            <label><input id="chkZooms" type="checkbox" checked> Zoom In/Out &amp; Pans</label>
+            <label><input id="chkSpeedRamps" type="checkbox" checked> Fast-Forward &amp; Slow-Mo</label>
+          </div>
+
+          <div class="grid-2 mt-2">
+            <div>
+              <label for="longOrientSelect">Long Video Aspect</label>
+              <select id="longOrientSelect">
+                <option value="auto">Auto (match raw camera)</option>
+                <option value="9:16">9:16 Vertical</option>
+                <option value="16:9">16:9 Horizontal</option>
+              </select>
+            </div>
+            <div>
+              <label for="audioModeSelect">Audio Mode</label>
+              <select id="audioModeSelect">
+                <option value="mute">Silent (Ready for Music/VO)</option>
+                <option value="clean_voice">Keep &amp; Clean Shooting Voice</option>
+                <option value="music">Mix Background Music File</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="musicPickerBox" class="mt-1" style="display:none;">
+            <label>Music Track (.mp3 / .wav)</label>
+            <div class="row">
+              <select id="musicSelect" style="flex:1;"></select>
+              <input id="musicFileInput" type="file" accept="audio/*" hidden>
+              <button id="btnUploadMusic">Upload Music</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="clip-card mt-2">
+        <label>Step Labels (Order Matches Clip Sequence)</label>
+        <div id="stepsContainer" class="grid-3 mt-1"></div>
+      </div>
+
+      <div class="row mt-2">
+        <button id="btnRenderAll" class="btn-primary">Render Videos + Thumbnail</button>
+      </div>
+    </section>
+
+    <!-- STEP 3: PREVIEW & YOUTUBE PUBLISH -->
+    <section id="publishSection" class="card">
+      <h2><span class="step-badge">03</span> Rendered Outputs &amp; YouTube Publish</h2>
+      <div id="outputsGrid" class="grid-3"></div>
+
+      <div class="clip-card mt-2">
+        <h2 style="margin-bottom:10px;">Upload to Connected YouTube Channel</h2>
+        <div class="grid-2">
+          <div>
+            <label for="ytUploadFile">Video File to Upload</label>
+            <select id="ytUploadFile"></select>
+
+            <label class="mt-1" for="ytUploadThumb">Custom Thumbnail (Optional)</label>
+            <select id="ytUploadThumb"></select>
+
+            <div class="grid-2 mt-1">
+              <div>
+                <label for="ytPrivacy">Visibility</label>
+                <select id="ytPrivacy">
+                  <option value="private">Private (Review first)</option>
+                  <option value="unlisted">Unlisted</option>
+                  <option value="public">Public</option>
+                </select>
+              </div>
+              <div>
+                <label for="ytCategory">Category</label>
+                <select id="ytCategory">
+                  <option value="26">Howto &amp; Style (Recipes)</option>
+                  <option value="24">Entertainment</option>
+                  <option value="22">People &amp; Blogs</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label for="ytTitle">YouTube Title</label>
+            <input id="ytTitle" type="text">
+            <label class="mt-1" for="ytDescription">Description</label>
+            <textarea id="ytDescription"></textarea>
+            <label class="mt-1" for="ytTags">Tags (comma-separated)</label>
+            <input id="ytTags" type="text">
+          </div>
+        </div>
+
+        <div class="row mt-2">
+          <button id="btnUploadYt" class="btn-green" disabled>Upload to YouTube</button>
+          <span id="ytUploadHint" class="muted">Connect your YouTube account above to enable direct publishing.</span>
+        </div>
+        <div id="ytUploadResult" class="mt-1"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- YOUTUBE OAUTH MODAL -->
+  <div id="ytModal" class="modal-backdrop">
+    <div class="modal">
+      <h2>Connect Your YouTube Account</h2>
+      <p class="muted mt-1">
+        Paste your Google Cloud OAuth Desktop/Web Client credentials (or upload your downloaded <code>client_secret_*.json</code>).
+        Add this Authorized Redirect URI in Google Cloud Console:
+      </p>
+      <p class="mt-1"><code id="redirectUriCode">http://localhost:3456/api/youtube/callback</code></p>
+
+      <div class="mt-2">
+        <label>Upload client_secret.json (optional)</label>
+        <input id="oauthJsonInput" type="file" accept=".json">
+      </div>
+      <div class="mt-1">
+        <label>Google Client ID</label>
+        <input id="oauthClientId" type="text" placeholder="...apps.googleusercontent.com">
+      </div>
+      <div class="mt-1">
+        <label>Google Client Secret</label>
+        <input id="oauthClientSecret" type="password" placeholder="GOCSPX-...">
+      </div>
+
+      <div class="row mt-2">
+        <button id="btnSaveOAuth" class="btn-primary">Save &amp; Authorize Google</button>
+        <button id="btnDisconnectYt">Disconnect</button>
+        <button id="btnCloseYtModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GEMINI SETTINGS MODAL -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal">
+      <h2>AI Scene Analysis Settings</h2>
+      <p class="muted mt-1">
+        Optional: Add a Gemini API key so the analyzer inspects sampled cooking frames to auto-name ingredients, recipe steps, and SEO titles/tags. Without a key, local FFmpeg analysis works offline with editable templates.
+      </p>
+      <div class="mt-2">
+        <label>Gemini API Key</label>
+        <input id="geminiKeyInput" type="password" placeholder="AIza...">
+        <p id="geminiKeyStatus" class="muted mt-1"></p>
+      </div>
+      <div class="row mt-2">
+        <button id="btnSaveSettings" class="btn-primary">Save Settings</button>
+        <button id="btnCloseSettings">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
