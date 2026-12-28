@@ -6,7 +6,7 @@ raw/
 done/
 work/
 references/
-public/*.mp4
+/public/
 *.mp4
 *.mov
 *.mkv
@@ -16,6 +16,11 @@ public/*.mp4
 *.mp3
 *.m4a
 *.aac
+
+# Agent config & legacy unused files/folders
+/.agent/
+/src/
+/style.md
 
 # Downloaded binaries & local secrets/OAuth tokens
 studio/bin/
